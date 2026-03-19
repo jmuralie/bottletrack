@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="theme-color" content="#ffffff"/>
+<title>BottleTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:#f7f6f2;--surface:#ffffff;--surface2:#f0efe9;
+    --border:rgba(0,0,0,0.10);--border-med:rgba(0,0,0,0.18);
+    --text:#1a1917;--text2:#6b6960;--text3:#a09e97;
+    --green:#3B6D11;--green-bg:#EAF3DE;
+    --amber:#854F0B;--amber-bg:#FAEEDA;
+    --red:#A32D2D;--red-bg:#FCEBEB;
+    --blue:#185FA5;--blue-bg:#E6F1FB;
+    --purple:#534AB7;--purple-bg:#EEEDFE;
+    --teal:#0F6E56;--teal-bg:#E1F5EE;
+    --coral:#993C1D;--coral-bg:#FAECE7;
+    --r-md:10px;--r-lg:16px;--r-xl:20px;
+    --safe-bottom:env(safe-area-inset-bottom,0px);
+  }
+  @media(prefers-color-scheme:dark){
+    :root{
+      --bg:#111110;--surface:#1c1c1a;--surface2:#252523;
+      --border:rgba(255,255,255,0.10);--border-med:rgba(255,255,255,0.18);
+      --text:#f0efe9;--text2:#9e9c95;--text3:#5e5d58;
+      --green:#97C459;--green-bg:#173404;
+      --amber:#EF9F27;--amber-bg:#412402;
+      --red:#F09595;--red-bg:#501313;
+      --blue:#85B7EB;--blue-bg:#042C53;
+      --purple:#AFA9EC;--purple-bg:#26215C;
+      --teal:#5DCAA5;--teal-bg:#04342C;
+      --coral:#F0997B;--coral-bg:#4A1B0C;
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--text)}
+  #app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;background:var(--bg);position:relative;overflow:hidden}
+  .topbar{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;background:var(--surface);border-bottom:0.5px solid var(--border);flex-shrink:0}
+  .topbar-logo{width:30px;height:30px;background:var(--text);border-radius:8px;display:flex;align-items:center;justify-content:center}
+  .topbar-logo svg{color:var(--surface)}
+  .topbar h1{font-size:17px;font-weight:600;flex:1;letter-spacing:-0.3px}
+  .topbar-count{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace}
+  .tabbar{display:flex;background:var(--surface);border-bottom:0.5px solid var(--border);flex-shrink:0}
+  .tab{flex:1;padding:8px 2px;text-align:center;font-size:10px;font-weight:500;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:color .15s,border-color .15s;user-select:none}
+  .tab.active{color:var(--text);border-bottom-color:var(--text)}
+  .tab-icon{font-size:16px;display:block;margin-bottom:2px}
+  .screen{display:none;flex:1;overflow-y:auto;padding:14px 16px calc(16px + var(--safe-bottom))}
+  .screen.active{display:block}
+  .search-wrap{position:relative;margin-bottom:12px}
+  .search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none}
+  .search-wrap input{width:100%;height:40px;border-radius:var(--r-lg);border:0.5px solid var(--border);background:var(--surface);padding:0 12px 0 38px;font-size:14px;color:var(--text);font-family:'DM Sans',sans-serif}
+  .search-wrap input:focus{outline:none;border-color:var(--border-med)}
+  .search-wrap input::placeholder{color:var(--text3)}
+  .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none;margin-bottom:4px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex-shrink:0;padding:5px 14px;border-radius:99px;font-size:12px;font-weight:500;border:0.5px solid var(--border);cursor:pointer;color:var(--text2);background:var(--surface);white-space:nowrap}
+  .chip.active{background:var(--text);color:var(--surface);border-color:var(--text)}
+  .bottle-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--r-lg);padding:13px 14px;margin-bottom:9px;cursor:pointer;transition:border-color .15s}
+  .bottle-card:active{border-color:var(--border-med)}
+  .card-top{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+  .cat-dot{width:36px;height:36px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;flex-shrink:0}
+  .card-title{flex:1;min-width:0}
+  .card-name{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-0.2px}
+  .card-bc{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:1px}
+  .status-pill{font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;flex-shrink:0}
+  .vol-track{height:5px;background:var(--surface2);border-radius:3px;overflow:hidden;margin-bottom:5px}
+  .vol-fill{height:100%;border-radius:3px;transition:width .3s}
+  .vol-nums{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:8px}
+  .card-badges{display:flex;gap:6px;flex-wrap:wrap}
+  .badge{font-size:11px;font-weight:500;padding:3px 9px;border-radius:99px}
+  .empty-state{text-align:center;padding:60px 20px}
+  .empty-icon{font-size:48px;margin-bottom:12px}
+  .empty-state p{font-size:14px;color:var(--text2);line-height:1.6}
+  .form-section{background:var(--surface);border-radius:var(--r-lg);border:0.5px solid var(--border);padding:16px;margin-bottom:12px}
+  .form-section-title{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;margin-bottom:14px}
+  .form-field{margin-bottom:14px}
+  .form-field:last-child{margin-bottom:0}
+  .form-label{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:5px;display:block}
+  .form-input{width:100%;height:40px;border-radius:var(--r-md);border:0.5px solid var(--border);background:var(--surface2);padding:0 12px;font-size:14px;color:var(--text);font-family:'DM Sans',sans-serif}
+  .form-input:focus{outline:none;border-color:var(--border-med);background:var(--surface)}
+  .form-input::placeholder{color:var(--text3)}
+  .vol-slider-row{display:flex;align-items:center;gap:12px}
+  .vol-slider-row input[type=range]{flex:1;-webkit-appearance:none;height:4px;background:var(--surface2);border-radius:2px;border:none}
+  .vol-slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--text);cursor:pointer;border:none}
+  .vol-slider-row input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--text);cursor:pointer;border:none}
+  .vol-readout{font-size:14px;font-weight:600;font-family:'DM Mono',monospace;min-width:58px;text-align:right;color:var(--text)}
+  .scan-btn{width:100%;height:46px;border-radius:var(--r-lg);background:var(--surface2);border:0.5px dashed var(--border-med);font-size:14px;font-weight:500;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+  .scan-btn:active{opacity:.8}
+  .primary-btn{width:100%;height:48px;border-radius:var(--r-lg);background:var(--text);color:var(--surface);border:none;font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;letter-spacing:-.2px}
+  .primary-btn:active{opacity:.85}
+  .form-msg{text-align:center;font-size:13px;color:var(--text2);margin-top:8px;min-height:20px}
+  .success-msg{color:var(--green)}
+  .error-msg{color:var(--red)}
+  /* USE TAB */
+  .use-mode-toggle{display:flex;background:var(--surface2);border-radius:var(--r-lg);padding:3px;margin-bottom:16px;gap:3px}
+  .use-mode-btn{flex:1;padding:8px 4px;border-radius:12px;font-size:12px;font-weight:500;border:none;background:transparent;color:var(--text2);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;line-height:1.3}
+  .use-mode-btn.active{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .use-panel{display:none}
+  .use-panel.active{display:block}
+  .verify-status{display:flex;align-items:flex-start;gap:8px;padding:12px 14px;border-radius:var(--r-md);font-size:14px;font-weight:500;margin-top:10px;line-height:1.4}
+  .lookup-result{background:var(--surface);border:2px solid var(--green);border-radius:var(--r-lg);padding:16px;margin-top:14px;animation:pop .2s ease}
+  .lookup-result.not-found{border-color:var(--red)}
+  @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+  .lookup-name{font-size:17px;font-weight:600;letter-spacing:-.3px;margin-bottom:2px}
+  .lookup-bc{font-size:12px;font-family:'DM Mono',monospace;color:var(--text3);margin-bottom:12px}
+  .lookup-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid var(--border);font-size:14px}
+  .lookup-row:last-child{border-bottom:none}
+  .lookup-key{color:var(--text2)}
+  .lookup-val{font-weight:500;text-align:right;max-width:60%;word-break:break-word}
+  /* SUMMARY */
+  .summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .stat-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--r-lg);padding:14px 16px}
+  .stat-label{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+  .stat-val{font-size:26px;font-weight:600;color:var(--text);letter-spacing:-.5px}
+  .section-title{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px}
+  /* CAMERA */
+  #camera-overlay{display:none;position:fixed;inset:0;background:#000;z-index:100;flex-direction:column}
+  #camera-overlay.open{display:flex}
+  #camera-video{width:100%;height:100%;object-fit:cover}
+  .camera-ui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+  .camera-mode-label{color:rgba(255,255,255,.6);font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-bottom:20px;font-family:'DM Sans',sans-serif}
+  .scan-frame{width:260px;height:160px;border-radius:16px;position:relative}
+  .scan-frame::before,.scan-frame::after{content:'';position:absolute;width:40px;height:40px;border-color:#fff;border-style:solid;border-radius:4px}
+  .scan-frame::before{top:0;left:0;border-width:3px 0 0 3px}
+  .scan-frame::after{bottom:0;right:0;border-width:0 3px 3px 0}
+  .sftr{position:absolute;top:0;right:0;width:40px;height:40px;border:3px solid #fff;border-bottom:none;border-left:none;border-radius:0 4px 0 0}
+  .sfbl{position:absolute;bottom:0;left:0;width:40px;height:40px;border:3px solid #fff;border-top:none;border-right:none;border-radius:0 0 0 4px}
+  .scan-line{position:absolute;left:10px;right:10px;height:2px;background:rgba(255,80,80,.8);border-radius:1px;animation:scanline 2s ease-in-out infinite}
+  @keyframes scanline{0%,100%{top:10px;opacity:1}50%{top:calc(100% - 12px);opacity:.7}}
+  .scan-hint-text{color:rgba(255,255,255,.7);font-size:13px;margin-top:24px;font-family:'DM Sans',sans-serif;text-align:center;padding:0 30px}
+  .scan-result-text{color:#fff;font-size:15px;font-weight:600;margin-top:12px;font-family:'DM Sans',sans-serif;min-height:24px}
+  .camera-close{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;pointer-events:all}
+  .camera-close svg{color:#fff}
+  /* DETAIL */
+  #detail-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:60;align-items:flex-end}
+  #detail-overlay.open{display:flex}
+  .detail-sheet{background:var(--surface);border-radius:var(--r-xl) var(--r-xl) 0 0;padding:0 0 calc(20px + var(--safe-bottom));width:100%;max-height:88dvh;overflow-y:auto}
+  .sheet-drag{width:36px;height:4px;background:var(--border-med);border-radius:2px;margin:12px auto 0}
+  .sheet-header{padding:16px 18px 14px;border-bottom:0.5px solid var(--border)}
+  .sheet-name{font-size:18px;font-weight:600;letter-spacing:-.3px}
+  .sheet-bc{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:3px}
+  .sheet-body{padding:4px 18px}
+  .sheet-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:0.5px solid var(--border)}
+  .sheet-row:last-child{border-bottom:none}
+  .sheet-key{font-size:13px;color:var(--text2)}
+  .sheet-val{font-size:13px;font-weight:500;color:var(--text);text-align:right;max-width:60%;word-break:break-word}
+  .sheet-actions{padding:14px 18px 0;display:flex;flex-direction:column;gap:8px}
+  .update-section{padding:14px 18px 0}
+  .update-label{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:8px}
+  .delete-btn{width:100%;height:44px;border-radius:var(--r-md);background:transparent;border:0.5px solid var(--red-bg);color:var(--red);font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+  .secondary-btn{width:100%;height:44px;border-radius:var(--r-md);background:var(--surface2);border:0.5px solid var(--border);color:var(--text2);font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4"/><path d="M15 3h4a2 2 0 0 1 2 2v4"/><path d="M9 21H5a2 2 0 0 1-2-2v-4"/><path d="M15 21h4a2 2 0 0 0 2-2v-4"/><rect x="7" y="8" width="10" height="8" rx="1"/></svg>
+    </div>
+    <h1>BottleTrack</h1>
+    <span class="topbar-count" id="total-count"></span>
+  </div>
+  <div class="tabbar">
+    <div class="tab active" onclick="switchTab('catalog')"><span class="tab-icon">🧪</span>Catalog</div>
+    <div class="tab" onclick="switchTab('use')"><span class="tab-icon">🔍</span>Find &amp; Use</div>
+    <div class="tab" onclick="switchTab('add')"><span class="tab-icon">＋</span>Add</div>
+    <div class="tab" onclick="switchTab('summary')"><span class="tab-icon">📊</span>Summary</div>
+  </div>
+
+  <!-- CATALOG -->
+  <div id="screen-catalog" class="screen active">
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="search" id="search-input" placeholder="Reagent, barcode, location…" oninput="renderCatalog()" autocomplete="off" spellcheck="false"/>
+    </div>
+    <div class="chips" id="filter-chips"></div>
+    <div id="bottle-list"></div>
+  </div>
+
+  <!-- FIND & USE -->
+  <div id="screen-use" class="screen">
+    <div class="use-mode-toggle">
+      <button class="use-mode-btn active" id="mode-btn-reagent" onclick="setUseMode('reagent')">🔬 Reagent → confirm barcode</button>
+      <button class="use-mode-btn" id="mode-btn-barcode" onclick="setUseMode('barcode')">📷 Scan barcode → identify</button>
+    </div>
+
+    <!-- PANEL A: reagent first, then scan to verify -->
+    <div class="use-panel active" id="panel-reagent">
+      <div class="form-section">
+        <div class="form-section-title">Step 1 — search for your reagent</div>
+        <div class="search-wrap" style="margin-bottom:0">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="search" id="verify-search" placeholder="Type reagent name…" oninput="renderVerifyResults()" autocomplete="off" spellcheck="false"/>
+        </div>
+        <div id="verify-results" style="margin-top:10px"></div>
+      </div>
+
+      <div id="verify-selected-wrap" style="display:none">
+        <div class="form-section">
+          <div class="form-section-title">Step 2 — physically confirm the bottle</div>
+          <div id="verify-card" style="margin-bottom:14px"></div>
+          <button class="scan-btn" onclick="openCamera('verify')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V5a2 2 0 0 1 2-2h4"/><path d="M15 3h4a2 2 0 0 1 2 2v4"/><path d="M3 15v4a2 2 0 0 0 2 2h4"/><path d="M15 21h4a2 2 0 0 0 2-2v-4"/><line x1="7" y1="12" x2="7" y2="12.01"/><line x1="10" y1="9" x2="10" y2="15"/><line x1="13" y1="12" x2="13" y2="12.01"/><line x1="16" y1="9" x2="16" y2="15"/></svg>
+            Scan bottle barcode to confirm
+          </button>
+          <div id="verify-status-msg" style="display:none" class="verify-status"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL B: scan barcode → show all info -->
+    <div class="use-panel" id="panel-barcode">
+      <div class="form-section">
+        <div class="form-section-title">Scan or enter the barcode</div>
+        <div class="form-field">
+          <button class="scan-btn" onclick="openCamera('lookup')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V5a2 2 0 0 1 2-2h4"/><path d="M15 3h4a2 2 0 0 1 2 2v4"/><path d="M3 15v4a2 2 0 0 0 2 2h4"/><path d="M15 21h4a2 2 0 0 0 2-2v-4"/><line x1="7" y1="12" x2="7" y2="12.01"/><line x1="10" y1="9" x2="10" y2="15"/><line x1="13" y1="12" x2="13" y2="12.01"/><line x1="16" y1="9" x2="16" y2="15"/></svg>
+            Scan with camera
+          </button>
+        </div>
+        <div class="form-field" style="margin-bottom:0">
+          <label class="form-label">Or type barcode ID</label>
+          <input class="form-input" id="lookup-input" placeholder="e.g. BTL-2024-0042" autocomplete="off" spellcheck="false" oninput="lookupBarcode(this.value)"/>
+        </div>
+      </div>
+      <div id="lookup-result-wrap"></div>
+    </div>
+  </div>
+
+  <!-- ADD -->
+  <div id="screen-add" class="screen">
+    <div class="form-section">
+      <div class="form-section-title">Barcode</div>
+      <div class="form-field">
+        <button class="scan-btn" onclick="openCamera('add')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V5a2 2 0 0 1 2-2h4"/><path d="M15 3h4a2 2 0 0 1 2 2v4"/><path d="M3 15v4a2 2 0 0 0 2 2h4"/><path d="M15 21h4a2 2 0 0 0 2-2v-4"/><line x1="7" y1="12" x2="7" y2="12.01"/><line x1="10" y1="9" x2="10" y2="15"/><line x1="13" y1="12" x2="13" y2="12.01"/><line x1="16" y1="9" x2="16" y2="15"/></svg>
+          Scan barcode with camera
+        </button>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Or type barcode ID</label>
+        <input class="form-input" id="f-barcode" placeholder="e.g. BTL-2024-0042" autocomplete="off" spellcheck="false"/>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">Reagent details</div>
+      <div class="form-field"><label class="form-label">Reagent name *</label><input class="form-input" id="f-name" placeholder="e.g. Anti-CD3 antibody" autocomplete="off"/></div>
+      <div class="form-field"><label class="form-label">Category</label><input class="form-input" id="f-cat" placeholder="e.g. Antibody, Buffer, Enzyme" autocomplete="off"/></div>
+      <div class="form-field" style="margin-bottom:0"><label class="form-label">Lot / Batch number</label><input class="form-input" id="f-lot" placeholder="e.g. LOT-20241101" autocomplete="off" spellcheck="false"/></div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">Storage</div>
+      <div class="form-field"><label class="form-label">Location</label><input class="form-input" id="f-loc" placeholder="e.g. Fridge A · Shelf 2" autocomplete="off"/></div>
+      <div class="form-field">
+        <label class="form-label">Volume remaining (ml) — max 30 ml</label>
+        <div class="vol-slider-row">
+          <input type="range" min="0.5" max="30" step="0.5" value="30" id="f-vol" oninput="document.getElementById('f-vol-out').textContent=parseFloat(this.value).toFixed(1)+' ml'"/>
+          <span class="vol-readout" id="f-vol-out">30.0 ml</span>
+        </div>
+      </div>
+      <div class="form-field" style="margin-bottom:0"><label class="form-label">Notes</label><input class="form-input" id="f-notes" placeholder="Opened date, stability, etc." autocomplete="off"/></div>
+    </div>
+    <button class="primary-btn" onclick="addBottle()">Save bottle</button>
+    <div class="form-msg" id="add-msg"></div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div id="screen-summary" class="screen">
+    <div class="summary-grid" id="summary-stats"></div>
+    <div class="section-title">Low volume (&lt; 5 ml)</div>
+    <div id="low-bottles"></div>
+  </div>
+</div>
+
+<!-- CAMERA -->
+<div id="camera-overlay">
+  <video id="camera-video" playsinline autoplay muted></video>
+  <div class="camera-ui">
+    <div class="camera-mode-label" id="camera-mode-label">Scanning</div>
+    <div class="scan-frame">
+      <div class="sftr"></div><div class="sfbl"></div>
+      <div class="scan-line"></div>
+    </div>
+    <div class="scan-hint-text" id="camera-hint">Point at the barcode</div>
+    <div class="scan-result-text" id="scan-result-text"></div>
+  </div>
+  <button class="camera-close" onclick="closeCamera()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+</div>
+
+<!-- DETAIL SHEET -->
+<div id="detail-overlay" onclick="closeDetailOnBg(event)">
+  <div class="detail-sheet">
+    <div class="sheet-drag"></div>
+    <div class="sheet-header"><div class="sheet-name" id="d-name"></div><div class="sheet-bc" id="d-bc"></div></div>
+    <div class="sheet-body" id="d-body"></div>
+    <div class="update-section">
+      <div class="update-label">Update remaining volume</div>
+      <div class="vol-slider-row">
+        <input type="range" min="0" max="30" step="0.5" id="d-vol" oninput="document.getElementById('d-vol-out').textContent=parseFloat(this.value).toFixed(1)+' ml'"/>
+        <span class="vol-readout" id="d-vol-out">--</span>
+      </div>
+    </div>
+    <div class="sheet-actions">
+      <button class="primary-btn" onclick="applyVolUpdate()">Update volume</button>
+      <button class="secondary-btn" onclick="closeDetail()">Close</button>
+      <button class="delete-btn" onclick="deleteBottle()">Delete this bottle</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/@zxing/library@0.19.3/umd/index.min.js"></script>
+<script>
+const STORE_KEY='btl_v2';
+let bottles=[];
+try{bottles=JSON.parse(localStorage.getItem(STORE_KEY)||'[]');}catch(e){}
+function save(){localStorage.setItem(STORE_KEY,JSON.stringify(bottles));}
+
+const CAT_COLORS=[
+  {bg:'var(--blue-bg)',text:'var(--blue)'},{bg:'var(--teal-bg)',text:'var(--teal)'},
+  {bg:'var(--purple-bg)',text:'var(--purple)'},{bg:'var(--coral-bg)',text:'var(--coral)'},
+  {bg:'var(--amber-bg)',text:'var(--amber)'},{bg:'var(--green-bg)',text:'var(--green)'},
+];
+let catColorMap={};
+function getCatColor(cat){if(!catColorMap[cat]){const k=Object.keys(catColorMap);catColorMap[cat]=CAT_COLORS[k.length%CAT_COLORS.length];}return catColorMap[cat];}
+function rebuildCatColors(){catColorMap={};[...new Set(bottles.map(b=>b.category).filter(Boolean))].forEach(c=>getCatColor(c));}
+rebuildCatColors();
+function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function switchTab(tab){
+  const tabs=['catalog','use','add','summary'];
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',tabs[i]===tab));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+tab).classList.add('active');
+  if(tab==='catalog')renderCatalog();
+  if(tab==='summary')renderSummary();
+}
+
+let activeFilter='All';
+function renderCatalog(){
+  rebuildCatColors();
+  document.getElementById('total-count').textContent=bottles.length+(bottles.length===1?' bottle':' bottles');
+  const q=(document.getElementById('search-input').value||'').toLowerCase();
+  const cats=['All',...new Set(bottles.map(b=>b.category).filter(Boolean))];
+  document.getElementById('filter-chips').innerHTML=cats.map(c=>`<div class="chip${c===activeFilter?' active':''}" onclick="setFilter('${c.replace(/'/g,"\\'")}')"> ${c}</div>`).join('');
+  let list=[...bottles];
+  if(activeFilter!=='All')list=list.filter(b=>b.category===activeFilter);
+  if(q)list=list.filter(b=>(b.name+b.barcode+b.category+b.location+b.lot+b.notes).toLowerCase().includes(q));
+  list.sort((a,b)=>a.name.localeCompare(b.name));
+  const el=document.getElementById('bottle-list');
+  if(!list.length){el.innerHTML=`<div class="empty-state"><div class="empty-icon">🔍</div><p>${bottles.length?'No bottles match your search.':'No bottles yet.<br>Add your first one using the + tab.'}</p></div>`;return;}
+  el.innerHTML=list.map(b=>{
+    const idx=bottles.indexOf(b);
+    const pct=Math.round((b.volume/30)*100);
+    const barColor=pct<17?'var(--red)':pct<50?'var(--amber)':'var(--green)';
+    const sBg=pct<17?'var(--red-bg)':pct<50?'var(--amber-bg)':'var(--green-bg)';
+    const sText=pct<17?'var(--red)':pct<50?'var(--amber)':'var(--green)';
+    const sLabel=pct<17?'Low':pct<50?'Mid':'OK';
+    const cc=b.category?getCatColor(b.category):{bg:'var(--surface2)',text:'var(--text2)'};
+    return `<div class="bottle-card" onclick="openDetail(${idx})">
+      <div class="card-top">
+        <div class="cat-dot" style="background:${cc.bg};color:${cc.text}">${b.category?b.category[0].toUpperCase():'?'}</div>
+        <div class="card-title"><div class="card-name">${escHtml(b.name)}</div><div class="card-bc">${escHtml(b.barcode)}</div></div>
+        <div class="status-pill" style="background:${sBg};color:${sText}">${sLabel}</div>
+      </div>
+      <div class="vol-track"><div class="vol-fill" style="width:${pct}%;background:${barColor}"></div></div>
+      <div class="vol-nums"><span>${b.volume.toFixed(1)} ml remaining</span><span>30 ml max</span></div>
+      <div class="card-badges">
+        ${b.location?`<span class="badge" style="background:var(--blue-bg);color:var(--blue)">${escHtml(b.location)}</span>`:''}
+        ${b.date?`<span class="badge" style="background:var(--surface2);color:var(--text2)">${escHtml(b.date)}</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+function setFilter(cat){activeFilter=cat;renderCatalog();}
+
+function addBottle(){
+  const bc=document.getElementById('f-barcode').value.trim();
+  const name=document.getElementById('f-name').value.trim();
+  const msg=document.getElementById('add-msg');
+  if(!bc||!name){showMsg(msg,'Barcode and reagent name are required.','error');return;}
+  if(bottles.find(b=>b.barcode===bc)){showMsg(msg,'A bottle with this barcode already exists.','error');return;}
+  bottles.push({barcode:bc,name,category:document.getElementById('f-cat').value.trim()||'Uncategorized',lot:document.getElementById('f-lot').value.trim(),location:document.getElementById('f-loc').value.trim(),volume:parseFloat(document.getElementById('f-vol').value),notes:document.getElementById('f-notes').value.trim(),date:new Date().toLocaleDateString('en-CA')});
+  save();
+  ['f-barcode','f-name','f-cat','f-lot','f-loc','f-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-vol').value=30;document.getElementById('f-vol-out').textContent='30.0 ml';
+  showMsg(msg,'Bottle saved successfully!','success');
+}
+function showMsg(el,text,type){el.textContent=text;el.className='form-msg '+(type==='success'?'success-msg':'error-msg');setTimeout(()=>{el.textContent='';el.className='form-msg';},3000);}
+
+let detailIdx=null;
+function openDetail(idx){
+  detailIdx=idx;const b=bottles[idx];
+  document.getElementById('d-name').textContent=b.name;
+  document.getElementById('d-bc').textContent=b.barcode;
+  const rows=[['Category',b.category||'—'],['Location',b.location||'—'],['Lot / Batch',b.lot||'—'],['Volume',b.volume.toFixed(1)+' ml of 30 ml'],['Added',b.date||'—'],['Notes',b.notes||'—']];
+  document.getElementById('d-body').innerHTML=rows.map(([k,v])=>`<div class="sheet-row"><span class="sheet-key">${k}</span><span class="sheet-val">${escHtml(v)}</span></div>`).join('');
+  document.getElementById('d-vol').value=b.volume;
+  document.getElementById('d-vol-out').textContent=b.volume.toFixed(1)+' ml';
+  document.getElementById('detail-overlay').classList.add('open');
+}
+function closeDetailOnBg(e){if(e.target===document.getElementById('detail-overlay'))closeDetail();}
+function closeDetail(){document.getElementById('detail-overlay').classList.remove('open');}
+function applyVolUpdate(){if(detailIdx===null)return;bottles[detailIdx].volume=parseFloat(document.getElementById('d-vol').value);save();closeDetail();renderCatalog();}
+function deleteBottle(){if(detailIdx===null)return;if(!confirm('Delete "'+bottles[detailIdx].name+'"? This cannot be undone.'))return;bottles.splice(detailIdx,1);save();closeDetail();renderCatalog();}
+
+// ── FIND & USE ─────────────────────────────────────────────────────────
+let useMode='reagent', verifyBottleIdx=null;
+function setUseMode(mode){
+  useMode=mode;
+  document.getElementById('mode-btn-reagent').classList.toggle('active',mode==='reagent');
+  document.getElementById('mode-btn-barcode').classList.toggle('active',mode==='barcode');
+  document.getElementById('panel-reagent').classList.toggle('active',mode==='reagent');
+  document.getElementById('panel-barcode').classList.toggle('active',mode==='barcode');
+}
+
+function renderVerifyResults(){
+  const q=(document.getElementById('verify-search').value||'').toLowerCase().trim();
+  const el=document.getElementById('verify-results');
+  document.getElementById('verify-selected-wrap').style.display='none';
+  document.getElementById('verify-status-msg').style.display='none';
+  verifyBottleIdx=null;
+  if(!q){el.innerHTML='';return;}
+  const matches=bottles.filter(b=>(b.name+b.category+b.barcode).toLowerCase().includes(q)).slice(0,6);
+  if(!matches.length){el.innerHTML=`<div style="font-size:13px;color:var(--text3);padding:8px 0">No reagents found</div>`;return;}
+  el.innerHTML=matches.map(b=>{
+    const idx=bottles.indexOf(b);
+    const pct=Math.round((b.volume/30)*100);
+    const vc=pct<17?'var(--red)':pct<50?'var(--amber)':'var(--green)';
+    return `<div class="bottle-card" style="margin-bottom:7px" onclick="selectVerifyBottle(${idx})">
+      <div class="card-top" style="margin-bottom:6px">
+        <div class="card-title"><div class="card-name">${escHtml(b.name)}</div><div class="card-bc">${escHtml(b.barcode)}</div></div>
+        <span style="font-size:12px;font-weight:600;color:${vc}">${b.volume.toFixed(1)} ml</span>
+      </div>
+      ${b.location?`<div style="font-size:12px;color:var(--text2)">📍 ${escHtml(b.location)}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function selectVerifyBottle(idx){
+  verifyBottleIdx=idx;
+  const b=bottles[idx];
+  const pct=Math.round((b.volume/30)*100);
+  const vc=pct<17?'var(--red)':pct<50?'var(--amber)':'var(--green)';
+  document.getElementById('verify-results').innerHTML='';
+  document.getElementById('verify-search').value=b.name;
+  document.getElementById('verify-card').innerHTML=`
+    <div style="background:var(--surface2);border-radius:var(--r-md);padding:12px 14px">
+      <div style="font-size:15px;font-weight:600;margin-bottom:3px">${escHtml(b.name)}</div>
+      <div style="font-size:11px;font-family:'DM Mono',monospace;color:var(--text3);margin-bottom:10px">${escHtml(b.barcode)}</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px">
+        ${b.location?`<span>📍 ${escHtml(b.location)}</span>`:''}
+        ${b.lot?`<span>🏷 ${escHtml(b.lot)}</span>`:''}
+        <span style="color:${vc};font-weight:600">💧 ${b.volume.toFixed(1)} ml left</span>
+      </div>
+    </div>`;
+  document.getElementById('verify-selected-wrap').style.display='block';
+  document.getElementById('verify-status-msg').style.display='none';
+}
+
+function handleVerifyScan(scannedCode){
+  if(verifyBottleIdx===null)return;
+  const expected=bottles[verifyBottleIdx].barcode;
+  const statusEl=document.getElementById('verify-status-msg');
+  statusEl.style.display='flex';
+  if(scannedCode.trim()===expected.trim()){
+    statusEl.style.background='var(--green-bg)';statusEl.style.color='var(--green)';
+    statusEl.innerHTML='✓ &nbsp;<span>Correct bottle confirmed — barcode matches!</span>';
+  } else {
+    statusEl.style.background='var(--red-bg)';statusEl.style.color='var(--red)';
+    statusEl.innerHTML='✗ &nbsp;<span>Wrong bottle!<br>Scanned: <span style="font-family:\'DM Mono\',monospace">'+escHtml(scannedCode)+'</span></span>';
+  }
+}
+
+function lookupBarcode(val){
+  const code=val.trim();
+  const wrap=document.getElementById('lookup-result-wrap');
+  if(!code){wrap.innerHTML='';return;}
+  const b=bottles.find(b=>b.barcode===code);
+  if(!b){
+    const partial=bottles.filter(b=>b.barcode.toLowerCase().includes(code.toLowerCase())).slice(0,3);
+    if(partial.length){
+      wrap.innerHTML=`<div style="font-size:12px;color:var(--text3);margin-bottom:8px">Partial matches:</div>`+
+        partial.map(p=>`<div class="bottle-card" onclick="document.getElementById('lookup-input').value='${p.barcode.replace(/'/g,"\\'")}';lookupBarcode('${p.barcode.replace(/'/g,"\\'")}')">
+          <div class="card-name">${escHtml(p.name)}</div><div class="card-bc">${escHtml(p.barcode)}</div>
+        </div>`).join('');
+    } else {
+      wrap.innerHTML=`<div class="lookup-result not-found"><div style="font-size:15px;font-weight:600;color:var(--red);margin-bottom:4px">Not found</div><div style="font-size:13px;color:var(--text2)">No bottle with barcode <span style="font-family:'DM Mono',monospace">${escHtml(code)}</span></div></div>`;
+    }
+    return;
+  }
+  const idx=bottles.indexOf(b);
+  const pct=Math.round((b.volume/30)*100);
+  const barColor=pct<17?'var(--red)':pct<50?'var(--amber)':'var(--green)';
+  const volColor=pct<17?'var(--red)':pct<50?'var(--amber)':'var(--green)';
+  wrap.innerHTML=`<div class="lookup-result">
+    <div class="lookup-name">${escHtml(b.name)}</div>
+    <div class="lookup-bc">${escHtml(b.barcode)}</div>
+    <div class="vol-track" style="margin-bottom:6px"><div class="vol-fill" style="width:${pct}%;background:${barColor}"></div></div>
+    <div class="vol-nums" style="margin-bottom:12px"><span style="color:${volColor};font-weight:600">${b.volume.toFixed(1)} ml remaining</span><span>30 ml max</span></div>
+    <div class="lookup-row"><span class="lookup-key">Category</span><span class="lookup-val">${escHtml(b.category||'—')}</span></div>
+    <div class="lookup-row"><span class="lookup-key">Location</span><span class="lookup-val">${escHtml(b.location||'—')}</span></div>
+    <div class="lookup-row"><span class="lookup-key">Lot / Batch</span><span class="lookup-val">${escHtml(b.lot||'—')}</span></div>
+    <div class="lookup-row"><span class="lookup-key">Added</span><span class="lookup-val">${escHtml(b.date||'—')}</span></div>
+    ${b.notes?`<div class="lookup-row"><span class="lookup-key">Notes</span><span class="lookup-val">${escHtml(b.notes)}</span></div>`:''}
+    <button class="primary-btn" style="margin-top:14px" onclick="openDetail(${idx})">Edit / update volume</button>
+  </div>`;
+}
+function handleLookupScan(code){document.getElementById('lookup-input').value=code;lookupBarcode(code);}
+
+function renderSummary(){
+  const total=bottles.length,low=bottles.filter(b=>b.volume<5).length;
+  const cats=new Set(bottles.map(b=>b.category).filter(Boolean)).size;
+  const totalVol=bottles.reduce((s,b)=>s+b.volume,0);
+  document.getElementById('summary-stats').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Bottles</div><div class="stat-val">${total}</div></div>
+    <div class="stat-card"><div class="stat-label">Low (&lt;5 ml)</div><div class="stat-val">${low}</div></div>
+    <div class="stat-card"><div class="stat-label">Categories</div><div class="stat-val">${cats}</div></div>
+    <div class="stat-card"><div class="stat-label">Total volume</div><div class="stat-val">${totalVol.toFixed(0)} ml</div></div>`;
+  const lowBtls=bottles.filter(b=>b.volume<5);
+  const ll=document.getElementById('low-bottles');
+  if(!lowBtls.length){ll.innerHTML='<div class="empty-state" style="padding:24px 0"><p>No low-volume bottles right now.</p></div>';return;}
+  ll.innerHTML=lowBtls.map(b=>`<div class="bottle-card" onclick="openDetail(${bottles.indexOf(b)})">
+    <div class="card-top">
+      <div class="card-title"><div class="card-name">${escHtml(b.name)}</div><div class="card-bc">${escHtml(b.barcode)}</div></div>
+      <div class="status-pill" style="background:var(--red-bg);color:var(--red)">${b.volume.toFixed(1)} ml</div>
+    </div>
+  </div>`).join('');
+}
+
+// ── CAMERA ─────────────────────────────────────────────────────────────
+let codeReader=null,scanTarget='add';
+async function openCamera(target){
+  scanTarget=target;
+  document.getElementById('scan-result-text').textContent='';
+  const labels={add:'Adding bottle',verify:'Confirming bottle',lookup:'Identifying bottle'};
+  const hints={add:'Scan barcode to fill in the ID automatically',verify:'Scan to confirm this is the correct bottle',lookup:'Scan any bottle to see what reagent it contains'};
+  document.getElementById('camera-mode-label').textContent=labels[target]||'Scanning';
+  document.getElementById('camera-hint').textContent=hints[target]||'Point at the barcode';
+  document.getElementById('camera-overlay').classList.add('open');
+  try{
+    if(typeof ZXing==='undefined'){alert('Barcode library not loaded. Check your internet connection.');closeCamera();return;}
+    codeReader=new ZXing.BrowserMultiFormatReader();
+    await codeReader.decodeFromConstraints(
+      {video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}},
+      document.getElementById('camera-video'),
+      (result,err)=>{
+        if(result){
+          const code=result.getText();
+          document.getElementById('scan-result-text').textContent='✓ '+code;
+          navigator.vibrate&&navigator.vibrate(80);
+          if(scanTarget==='add') document.getElementById('f-barcode').value=code;
+          else if(scanTarget==='verify') handleVerifyScan(code);
+          else if(scanTarget==='lookup') handleLookupScan(code);
+          setTimeout(()=>closeCamera(),900);
+        }
+      }
+    );
+  }catch(err){
+    let msg='Could not access camera.';
+    if(err.name==='NotAllowedError')msg='Camera permission denied. Please allow camera access in your browser settings.';
+    else if(err.name==='NotFoundError')msg='No camera found on this device.';
+    alert(msg);closeCamera();
+  }
+}
+function closeCamera(){
+  if(codeReader){try{codeReader.reset();}catch(e){}codeReader=null;}
+  const vid=document.getElementById('camera-video');
+  if(vid.srcObject){vid.srcObject.getTracks().forEach(t=>t.stop());vid.srcObject=null;}
+  document.getElementById('camera-overlay').classList.remove('open');
+}
+
+renderCatalog();
+</script>
+</body>
+</html>
