@@ -10,7 +10,7 @@
 <title>BottleTrack</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <style>
-  :root {
+  :root{
     --bg:#f7f6f2;--surface:#ffffff;--surface2:#f0efe9;
     --border:rgba(0,0,0,0.10);--border-med:rgba(0,0,0,0.18);
     --text:#1a1917;--text2:#6b6960;--text3:#a09e97;
@@ -52,17 +52,22 @@
   .tab-icon{font-size:16px;display:block;margin-bottom:2px}
   .screen{display:none;flex:1;overflow-y:auto;padding:14px 16px calc(16px + var(--safe-bottom))}
   .screen.active{display:block}
+  /* search */
   .search-wrap{position:relative;margin-bottom:12px}
   .search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none}
   .search-wrap input{width:100%;height:40px;border-radius:var(--r-lg);border:0.5px solid var(--border);background:var(--surface);padding:0 12px 0 38px;font-size:14px;color:var(--text);font-family:'DM Sans',sans-serif}
   .search-wrap input:focus{outline:none;border-color:var(--border-med)}
   .search-wrap input::placeholder{color:var(--text3)}
+  /* chips */
   .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none;margin-bottom:4px}
   .chips::-webkit-scrollbar{display:none}
   .chip{flex-shrink:0;padding:5px 14px;border-radius:99px;font-size:12px;font-weight:500;border:0.5px solid var(--border);cursor:pointer;color:var(--text2);background:var(--surface);white-space:nowrap}
   .chip.active{background:var(--text);color:var(--surface);border-color:var(--text)}
+  /* cards */
   .bottle-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--r-lg);padding:13px 14px;margin-bottom:9px;cursor:pointer;transition:border-color .15s}
   .bottle-card:active{border-color:var(--border-med)}
+  .bottle-card.expiring{border-color:rgba(239,159,39,.5)}
+  .bottle-card.expired{border-color:rgba(226,75,74,.4)}
   .card-top{display:flex;align-items:center;gap:11px;margin-bottom:10px}
   .cat-dot{width:36px;height:36px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;flex-shrink:0}
   .card-title{flex:1;min-width:0}
@@ -74,9 +79,12 @@
   .vol-nums{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:8px}
   .card-badges{display:flex;gap:6px;flex-wrap:wrap}
   .badge{font-size:11px;font-weight:500;padding:3px 9px;border-radius:99px}
+  .expiry-banner{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:var(--r-md);font-size:12px;font-weight:500;margin-top:8px}
+  /* empty */
   .empty-state{text-align:center;padding:60px 20px}
   .empty-icon{font-size:48px;margin-bottom:12px}
   .empty-state p{font-size:14px;color:var(--text2);line-height:1.6}
+  /* forms */
   .form-section{background:var(--surface);border-radius:var(--r-lg);border:0.5px solid var(--border);padding:16px;margin-bottom:12px}
   .form-section-title{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;margin-bottom:14px}
   .form-field{margin-bottom:14px}
@@ -85,6 +93,7 @@
   .form-input{width:100%;height:40px;border-radius:var(--r-md);border:0.5px solid var(--border);background:var(--surface2);padding:0 12px;font-size:14px;color:var(--text);font-family:'DM Sans',sans-serif}
   .form-input:focus{outline:none;border-color:var(--border-med);background:var(--surface)}
   .form-input::placeholder{color:var(--text3)}
+  input[type=date].form-input{-webkit-appearance:none;appearance:none}
   .vol-slider-row{display:flex;align-items:center;gap:12px}
   .vol-slider-row input[type=range]{flex:1;-webkit-appearance:none;height:4px;background:var(--surface2);border-radius:2px;border:none}
   .vol-slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--text);cursor:pointer;border:none}
@@ -94,10 +103,12 @@
   .scan-btn:active{opacity:.8}
   .primary-btn{width:100%;height:48px;border-radius:var(--r-lg);background:var(--text);color:var(--surface);border:none;font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;letter-spacing:-.2px}
   .primary-btn:active{opacity:.85}
+  .secondary-btn{width:100%;height:44px;border-radius:var(--r-md);background:var(--surface2);border:0.5px solid var(--border);color:var(--text2);font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+  .delete-btn{width:100%;height:44px;border-radius:var(--r-md);background:transparent;border:0.5px solid var(--red-bg);color:var(--red);font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
   .form-msg{text-align:center;font-size:13px;color:var(--text2);margin-top:8px;min-height:20px}
   .success-msg{color:var(--green)}
   .error-msg{color:var(--red)}
-  /* USE TAB */
+  /* use tab */
   .use-mode-toggle{display:flex;background:var(--surface2);border-radius:var(--r-lg);padding:3px;margin-bottom:16px;gap:3px}
   .use-mode-btn{flex:1;padding:8px 4px;border-radius:12px;font-size:12px;font-weight:500;border:none;background:transparent;color:var(--text2);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;line-height:1.3}
   .use-mode-btn.active{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
@@ -113,13 +124,21 @@
   .lookup-row:last-child{border-bottom:none}
   .lookup-key{color:var(--text2)}
   .lookup-val{font-weight:500;text-align:right;max-width:60%;word-break:break-word}
-  /* SUMMARY */
+  /* summary */
   .summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
   .stat-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--r-lg);padding:14px 16px}
   .stat-label{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
   .stat-val{font-size:26px;font-weight:600;color:var(--text);letter-spacing:-.5px}
-  .section-title{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px}
-  /* CAMERA */
+  .section-title{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px;margin-top:4px}
+  /* csv section */
+  .csv-section{background:var(--surface);border-radius:var(--r-lg);border:0.5px solid var(--border);padding:16px;margin-bottom:12px}
+  .csv-title{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;margin-bottom:12px}
+  .csv-btn{width:100%;height:44px;border-radius:var(--r-md);font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px}
+  .csv-btn:last-child{margin-bottom:0}
+  .csv-export{background:var(--green-bg);color:var(--green);border:0.5px solid var(--green-bg)}
+  .csv-import{background:var(--blue-bg);color:var(--blue);border:0.5px solid var(--blue-bg)}
+  .csv-note{font-size:12px;color:var(--text3);margin-top:8px;line-height:1.5}
+  /* camera */
   #camera-overlay{display:none;position:fixed;inset:0;background:#000;z-index:100;flex-direction:column}
   #camera-overlay.open{display:flex}
   #camera-video{width:100%;height:100%;object-fit:cover}
@@ -137,7 +156,7 @@
   .scan-result-text{color:#fff;font-size:15px;font-weight:600;margin-top:12px;font-family:'DM Sans',sans-serif;min-height:24px}
   .camera-close{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;pointer-events:all}
   .camera-close svg{color:#fff}
-  /* DETAIL */
+  /* detail sheet */
   #detail-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:60;align-items:flex-end}
   #detail-overlay.open{display:flex}
   .detail-sheet{background:var(--surface);border-radius:var(--r-xl) var(--r-xl) 0 0;padding:0 0 calc(20px + var(--safe-bottom));width:100%;max-height:88dvh;overflow-y:auto}
@@ -153,8 +172,7 @@
   .sheet-actions{padding:14px 18px 0;display:flex;flex-direction:column;gap:8px}
   .update-section{padding:14px 18px 0}
   .update-label{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:8px}
-  .delete-btn{width:100%;height:44px;border-radius:var(--r-md);background:transparent;border:0.5px solid var(--red-bg);color:var(--red);font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
-  .secondary-btn{width:100%;height:44px;border-radius:var(--r-md);background:var(--surface2);border:0.5px solid var(--border);color:var(--text2);font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+  .expiry-edit{padding:0 18px;margin-top:12px}
 </style>
 </head>
 <body>
@@ -189,8 +207,6 @@
       <button class="use-mode-btn active" id="mode-btn-reagent" onclick="setUseMode('reagent')">🔬 Reagent → confirm barcode</button>
       <button class="use-mode-btn" id="mode-btn-barcode" onclick="setUseMode('barcode')">📷 Scan barcode → identify</button>
     </div>
-
-    <!-- PANEL A: reagent first, then scan to verify -->
     <div class="use-panel active" id="panel-reagent">
       <div class="form-section">
         <div class="form-section-title">Step 1 — search for your reagent</div>
@@ -200,7 +216,6 @@
         </div>
         <div id="verify-results" style="margin-top:10px"></div>
       </div>
-
       <div id="verify-selected-wrap" style="display:none">
         <div class="form-section">
           <div class="form-section-title">Step 2 — physically confirm the bottle</div>
@@ -213,8 +228,6 @@
         </div>
       </div>
     </div>
-
-    <!-- PANEL B: scan barcode → show all info -->
     <div class="use-panel" id="panel-barcode">
       <div class="form-section">
         <div class="form-section-title">Scan or enter the barcode</div>
@@ -255,8 +268,12 @@
       <div class="form-field" style="margin-bottom:0"><label class="form-label">Lot / Batch number</label><input class="form-input" id="f-lot" placeholder="e.g. LOT-20241101" autocomplete="off" spellcheck="false"/></div>
     </div>
     <div class="form-section">
-      <div class="form-section-title">Storage</div>
+      <div class="form-section-title">Storage &amp; dates</div>
       <div class="form-field"><label class="form-label">Location</label><input class="form-input" id="f-loc" placeholder="e.g. Fridge A · Shelf 2" autocomplete="off"/></div>
+      <div class="form-field">
+        <label class="form-label">Expiry date</label>
+        <input class="form-input" type="date" id="f-expiry"/>
+      </div>
       <div class="form-field">
         <label class="form-label">Volume remaining (ml) — max 30 ml</label>
         <div class="vol-slider-row">
@@ -273,6 +290,25 @@
   <!-- SUMMARY -->
   <div id="screen-summary" class="screen">
     <div class="summary-grid" id="summary-stats"></div>
+
+    <div class="csv-section">
+      <div class="csv-title">Export &amp; Import</div>
+      <button class="csv-btn csv-export" onclick="exportCSV()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export all bottles as CSV
+      </button>
+      <button class="csv-btn csv-import" onclick="document.getElementById('csv-file-input').click()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Import bottles from CSV
+      </button>
+      <input type="file" id="csv-file-input" accept=".csv" style="display:none" onchange="importCSV(event)"/>
+      <div class="csv-note">Export creates a CSV file you can share via email or AirDrop. The recipient imports it on their device. Existing bottles with the same barcode will be updated on import.</div>
+      <div class="form-msg" id="csv-msg" style="text-align:left;margin-top:6px"></div>
+    </div>
+
+    <div class="section-title">Expiring soon (within 30 days)</div>
+    <div id="expiring-bottles" style="margin-bottom:16px"></div>
+
     <div class="section-title">Low volume (&lt; 5 ml)</div>
     <div id="low-bottles"></div>
   </div>
@@ -283,10 +319,7 @@
   <video id="camera-video" playsinline autoplay muted></video>
   <div class="camera-ui">
     <div class="camera-mode-label" id="camera-mode-label">Scanning</div>
-    <div class="scan-frame">
-      <div class="sftr"></div><div class="sfbl"></div>
-      <div class="scan-line"></div>
-    </div>
+    <div class="scan-frame"><div class="sftr"></div><div class="sfbl"></div><div class="scan-line"></div></div>
     <div class="scan-hint-text" id="camera-hint">Point at the barcode</div>
     <div class="scan-result-text" id="scan-result-text"></div>
   </div>
@@ -308,21 +341,52 @@
         <span class="vol-readout" id="d-vol-out">--</span>
       </div>
     </div>
+    <div class="expiry-edit">
+      <div class="update-label">Expiry date</div>
+      <input class="form-input" type="date" id="d-expiry"/>
+    </div>
     <div class="sheet-actions">
-      <button class="primary-btn" onclick="applyVolUpdate()">Update volume</button>
+      <button class="primary-btn" onclick="applyDetailUpdate()">Save changes</button>
       <button class="secondary-btn" onclick="closeDetail()">Close</button>
       <button class="delete-btn" onclick="deleteBottle()">Delete this bottle</button>
     </div>
   </div>
 </div>
 
-<script src="https://unpkg.com/@zxing/library@0.19.3/umd/index.min.js"></script>
+<script>
+// Load ZXing only if native BarcodeDetector is unavailable
+const NEED_ZXING = !(('BarcodeDetector' in window));
+if(NEED_ZXING){
+  const s=document.createElement('script');
+  s.src='https://unpkg.com/@zxing/library@0.19.3/umd/index.min.js';
+  document.head.appendChild(s);
+}
+</script>
 <script>
 const STORE_KEY='btl_v2';
 let bottles=[];
 try{bottles=JSON.parse(localStorage.getItem(STORE_KEY)||'[]');}catch(e){}
 function save(){localStorage.setItem(STORE_KEY,JSON.stringify(bottles));}
 
+// ── EXPIRY HELPERS ────────────────────────────────────────────────────────
+const TODAY=new Date(); TODAY.setHours(0,0,0,0);
+function expiryStatus(expiry){
+  if(!expiry) return null;
+  const d=new Date(expiry+'T00:00:00');
+  const diff=Math.round((d-TODAY)/(1000*60*60*24));
+  if(diff<0) return {label:'Expired '+Math.abs(diff)+'d ago',type:'expired',days:diff};
+  if(diff===0) return {label:'Expires today',type:'expired',days:0};
+  if(diff<=30) return {label:'Expires in '+diff+' days',type:'expiring',days:diff};
+  return {label:'Expires '+expiry,type:'ok',days:diff};
+}
+function expiryBadgeHtml(expiry){
+  const s=expiryStatus(expiry);
+  if(!s) return '';
+  const colors={expired:'background:var(--red-bg);color:var(--red)',expiring:'background:var(--amber-bg);color:var(--amber)',ok:'background:var(--green-bg);color:var(--green)'};
+  return `<span class="badge" style="${colors[s.type]}">📅 ${s.label}</span>`;
+}
+
+// ── COLORS ────────────────────────────────────────────────────────────────
 const CAT_COLORS=[
   {bg:'var(--blue-bg)',text:'var(--blue)'},{bg:'var(--teal-bg)',text:'var(--teal)'},
   {bg:'var(--purple-bg)',text:'var(--purple)'},{bg:'var(--coral-bg)',text:'var(--coral)'},
@@ -334,6 +398,7 @@ function rebuildCatColors(){catColorMap={};[...new Set(bottles.map(b=>b.category
 rebuildCatColors();
 function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
+// ── TABS ──────────────────────────────────────────────────────────────────
 function switchTab(tab){
   const tabs=['catalog','use','add','summary'];
   document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',tabs[i]===tab));
@@ -343,6 +408,7 @@ function switchTab(tab){
   if(tab==='summary')renderSummary();
 }
 
+// ── CATALOG ───────────────────────────────────────────────────────────────
 let activeFilter='All';
 function renderCatalog(){
   rebuildCatColors();
@@ -355,7 +421,7 @@ function renderCatalog(){
   if(q)list=list.filter(b=>(b.name+b.barcode+b.category+b.location+b.lot+b.notes).toLowerCase().includes(q));
   list.sort((a,b)=>a.name.localeCompare(b.name));
   const el=document.getElementById('bottle-list');
-  if(!list.length){el.innerHTML=`<div class="empty-state"><div class="empty-icon">🔍</div><p>${bottles.length?'No bottles match your search.':'No bottles yet.<br>Add your first one using the + tab.'}</p></div>`;return;}
+  if(!list.length){el.innerHTML=`<div class="empty-state"><div class="empty-icon">🔍</div><p>${bottles.length?'No bottles match.':'No bottles yet.<br>Add your first one using the + tab.'}</p></div>`;return;}
   el.innerHTML=list.map(b=>{
     const idx=bottles.indexOf(b);
     const pct=Math.round((b.volume/30)*100);
@@ -364,7 +430,9 @@ function renderCatalog(){
     const sText=pct<17?'var(--red)':pct<50?'var(--amber)':'var(--green)';
     const sLabel=pct<17?'Low':pct<50?'Mid':'OK';
     const cc=b.category?getCatColor(b.category):{bg:'var(--surface2)',text:'var(--text2)'};
-    return `<div class="bottle-card" onclick="openDetail(${idx})">
+    const es=expiryStatus(b.expiry);
+    const cardClass=es?es.type==='expired'?' expired':es.type==='expiring'?' expiring':'':'';
+    return `<div class="bottle-card${cardClass}" onclick="openDetail(${idx})">
       <div class="card-top">
         <div class="cat-dot" style="background:${cc.bg};color:${cc.text}">${b.category?b.category[0].toUpperCase():'?'}</div>
         <div class="card-title"><div class="card-name">${escHtml(b.name)}</div><div class="card-bc">${escHtml(b.barcode)}</div></div>
@@ -374,45 +442,68 @@ function renderCatalog(){
       <div class="vol-nums"><span>${b.volume.toFixed(1)} ml remaining</span><span>30 ml max</span></div>
       <div class="card-badges">
         ${b.location?`<span class="badge" style="background:var(--blue-bg);color:var(--blue)">${escHtml(b.location)}</span>`:''}
-        ${b.date?`<span class="badge" style="background:var(--surface2);color:var(--text2)">${escHtml(b.date)}</span>`:''}
+        ${expiryBadgeHtml(b.expiry)}
+        ${b.date&&!b.expiry?`<span class="badge" style="background:var(--surface2);color:var(--text2)">${escHtml(b.date)}</span>`:''}
       </div>
     </div>`;
   }).join('');
 }
 function setFilter(cat){activeFilter=cat;renderCatalog();}
 
+// ── ADD ───────────────────────────────────────────────────────────────────
 function addBottle(){
   const bc=document.getElementById('f-barcode').value.trim();
   const name=document.getElementById('f-name').value.trim();
   const msg=document.getElementById('add-msg');
   if(!bc||!name){showMsg(msg,'Barcode and reagent name are required.','error');return;}
   if(bottles.find(b=>b.barcode===bc)){showMsg(msg,'A bottle with this barcode already exists.','error');return;}
-  bottles.push({barcode:bc,name,category:document.getElementById('f-cat').value.trim()||'Uncategorized',lot:document.getElementById('f-lot').value.trim(),location:document.getElementById('f-loc').value.trim(),volume:parseFloat(document.getElementById('f-vol').value),notes:document.getElementById('f-notes').value.trim(),date:new Date().toLocaleDateString('en-CA')});
+  bottles.push({
+    barcode:bc,name,
+    category:document.getElementById('f-cat').value.trim()||'Uncategorized',
+    lot:document.getElementById('f-lot').value.trim(),
+    location:document.getElementById('f-loc').value.trim(),
+    expiry:document.getElementById('f-expiry').value||'',
+    volume:parseFloat(document.getElementById('f-vol').value),
+    notes:document.getElementById('f-notes').value.trim(),
+    date:new Date().toLocaleDateString('en-CA')
+  });
   save();
-  ['f-barcode','f-name','f-cat','f-lot','f-loc','f-notes'].forEach(id=>document.getElementById(id).value='');
+  ['f-barcode','f-name','f-cat','f-lot','f-loc','f-notes','f-expiry'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('f-vol').value=30;document.getElementById('f-vol-out').textContent='30.0 ml';
   showMsg(msg,'Bottle saved successfully!','success');
 }
-function showMsg(el,text,type){el.textContent=text;el.className='form-msg '+(type==='success'?'success-msg':'error-msg');setTimeout(()=>{el.textContent='';el.className='form-msg';},3000);}
+function showMsg(el,text,type){el.textContent=text;el.className='form-msg '+(type==='success'?'success-msg':'error-msg');setTimeout(()=>{el.textContent='';el.className='form-msg';},3500);}
 
+// ── DETAIL ────────────────────────────────────────────────────────────────
 let detailIdx=null;
 function openDetail(idx){
   detailIdx=idx;const b=bottles[idx];
   document.getElementById('d-name').textContent=b.name;
   document.getElementById('d-bc').textContent=b.barcode;
-  const rows=[['Category',b.category||'—'],['Location',b.location||'—'],['Lot / Batch',b.lot||'—'],['Volume',b.volume.toFixed(1)+' ml of 30 ml'],['Added',b.date||'—'],['Notes',b.notes||'—']];
-  document.getElementById('d-body').innerHTML=rows.map(([k,v])=>`<div class="sheet-row"><span class="sheet-key">${k}</span><span class="sheet-val">${escHtml(v)}</span></div>`).join('');
+  const es=expiryStatus(b.expiry);
+  const expiryDisplay=b.expiry?(es.type!=='ok'?`<span style="color:${es.type==='expired'?'var(--red)':'var(--amber)'}">${es.label}</span>`:b.expiry):'—';
+  const rows=[
+    ['Category',b.category||'—'],['Location',b.location||'—'],['Lot / Batch',b.lot||'—'],
+    ['Volume',b.volume.toFixed(1)+' ml of 30 ml'],['Expiry',expiryDisplay],['Added',b.date||'—'],['Notes',b.notes||'—']
+  ];
+  document.getElementById('d-body').innerHTML=rows.map(([k,v])=>`<div class="sheet-row"><span class="sheet-key">${k}</span><span class="sheet-val">${typeof v==='string'?escHtml(v):v}</span></div>`).join('');
   document.getElementById('d-vol').value=b.volume;
   document.getElementById('d-vol-out').textContent=b.volume.toFixed(1)+' ml';
+  document.getElementById('d-expiry').value=b.expiry||'';
   document.getElementById('detail-overlay').classList.add('open');
 }
 function closeDetailOnBg(e){if(e.target===document.getElementById('detail-overlay'))closeDetail();}
 function closeDetail(){document.getElementById('detail-overlay').classList.remove('open');}
-function applyVolUpdate(){if(detailIdx===null)return;bottles[detailIdx].volume=parseFloat(document.getElementById('d-vol').value);save();closeDetail();renderCatalog();}
+function applyDetailUpdate(){
+  if(detailIdx===null)return;
+  bottles[detailIdx].volume=parseFloat(document.getElementById('d-vol').value);
+  bottles[detailIdx].expiry=document.getElementById('d-expiry').value||'';
+  save();closeDetail();renderCatalog();
+}
 function deleteBottle(){if(detailIdx===null)return;if(!confirm('Delete "'+bottles[detailIdx].name+'"? This cannot be undone.'))return;bottles.splice(detailIdx,1);save();closeDetail();renderCatalog();}
 
-// ── FIND & USE ─────────────────────────────────────────────────────────
-let useMode='reagent', verifyBottleIdx=null;
+// ── FIND & USE ─────────────────────────────────────────────────────────────
+let useMode='reagent',verifyBottleIdx=null;
 function setUseMode(mode){
   useMode=mode;
   document.getElementById('mode-btn-reagent').classList.toggle('active',mode==='reagent');
@@ -420,7 +511,6 @@ function setUseMode(mode){
   document.getElementById('panel-reagent').classList.toggle('active',mode==='reagent');
   document.getElementById('panel-barcode').classList.toggle('active',mode==='barcode');
 }
-
 function renderVerifyResults(){
   const q=(document.getElementById('verify-search').value||'').toLowerCase().trim();
   const el=document.getElementById('verify-results');
@@ -434,21 +524,22 @@ function renderVerifyResults(){
     const idx=bottles.indexOf(b);
     const pct=Math.round((b.volume/30)*100);
     const vc=pct<17?'var(--red)':pct<50?'var(--amber)':'var(--green)';
+    const es=expiryStatus(b.expiry);
     return `<div class="bottle-card" style="margin-bottom:7px" onclick="selectVerifyBottle(${idx})">
       <div class="card-top" style="margin-bottom:6px">
         <div class="card-title"><div class="card-name">${escHtml(b.name)}</div><div class="card-bc">${escHtml(b.barcode)}</div></div>
         <span style="font-size:12px;font-weight:600;color:${vc}">${b.volume.toFixed(1)} ml</span>
       </div>
-      ${b.location?`<div style="font-size:12px;color:var(--text2)">📍 ${escHtml(b.location)}</div>`:''}
+      ${b.location?`<div style="font-size:12px;color:var(--text2);margin-bottom:4px">📍 ${escHtml(b.location)}</div>`:''}
+      ${es&&es.type!=='ok'?`<div style="font-size:12px;color:${es.type==='expired'?'var(--red)':'var(--amber)'};font-weight:500">📅 ${es.label}</div>`:''}
     </div>`;
   }).join('');
 }
-
 function selectVerifyBottle(idx){
-  verifyBottleIdx=idx;
-  const b=bottles[idx];
+  verifyBottleIdx=idx;const b=bottles[idx];
   const pct=Math.round((b.volume/30)*100);
   const vc=pct<17?'var(--red)':pct<50?'var(--amber)':'var(--green)';
+  const es=expiryStatus(b.expiry);
   document.getElementById('verify-results').innerHTML='';
   document.getElementById('verify-search').value=b.name;
   document.getElementById('verify-card').innerHTML=`
@@ -459,12 +550,12 @@ function selectVerifyBottle(idx){
         ${b.location?`<span>📍 ${escHtml(b.location)}</span>`:''}
         ${b.lot?`<span>🏷 ${escHtml(b.lot)}</span>`:''}
         <span style="color:${vc};font-weight:600">💧 ${b.volume.toFixed(1)} ml left</span>
+        ${es?`<span style="color:${es.type==='expired'?'var(--red)':es.type==='expiring'?'var(--amber)':'var(--text2)'};font-weight:${es.type!=='ok'?'600':'400'}">📅 ${es.label}</span>`:''}
       </div>
     </div>`;
   document.getElementById('verify-selected-wrap').style.display='block';
   document.getElementById('verify-status-msg').style.display='none';
 }
-
 function handleVerifyScan(scannedCode){
   if(verifyBottleIdx===null)return;
   const expected=bottles[verifyBottleIdx].barcode;
@@ -478,7 +569,6 @@ function handleVerifyScan(scannedCode){
     statusEl.innerHTML='✗ &nbsp;<span>Wrong bottle!<br>Scanned: <span style="font-family:\'DM Mono\',monospace">'+escHtml(scannedCode)+'</span></span>';
   }
 }
-
 function lookupBarcode(val){
   const code=val.trim();
   const wrap=document.getElementById('lookup-result-wrap');
@@ -500,6 +590,8 @@ function lookupBarcode(val){
   const pct=Math.round((b.volume/30)*100);
   const barColor=pct<17?'var(--red)':pct<50?'var(--amber)':'var(--green)';
   const volColor=pct<17?'var(--red)':pct<50?'var(--amber)':'var(--green)';
+  const es=expiryStatus(b.expiry);
+  const expiryRowHtml=b.expiry?`<div class="lookup-row"><span class="lookup-key">Expiry</span><span class="lookup-val" style="color:${es.type==='expired'?'var(--red)':es.type==='expiring'?'var(--amber)':'var(--text)'}">${escHtml(b.expiry)}${es.type!=='ok'?' — '+es.label:''}</span></div>`:'';
   wrap.innerHTML=`<div class="lookup-result">
     <div class="lookup-name">${escHtml(b.name)}</div>
     <div class="lookup-bc">${escHtml(b.barcode)}</div>
@@ -508,6 +600,7 @@ function lookupBarcode(val){
     <div class="lookup-row"><span class="lookup-key">Category</span><span class="lookup-val">${escHtml(b.category||'—')}</span></div>
     <div class="lookup-row"><span class="lookup-key">Location</span><span class="lookup-val">${escHtml(b.location||'—')}</span></div>
     <div class="lookup-row"><span class="lookup-key">Lot / Batch</span><span class="lookup-val">${escHtml(b.lot||'—')}</span></div>
+    ${expiryRowHtml}
     <div class="lookup-row"><span class="lookup-key">Added</span><span class="lookup-val">${escHtml(b.date||'—')}</span></div>
     ${b.notes?`<div class="lookup-row"><span class="lookup-key">Notes</span><span class="lookup-val">${escHtml(b.notes)}</span></div>`:''}
     <button class="primary-btn" style="margin-top:14px" onclick="openDetail(${idx})">Edit / update volume</button>
@@ -515,18 +608,38 @@ function lookupBarcode(val){
 }
 function handleLookupScan(code){document.getElementById('lookup-input').value=code;lookupBarcode(code);}
 
+// ── SUMMARY ───────────────────────────────────────────────────────────────
 function renderSummary(){
   const total=bottles.length,low=bottles.filter(b=>b.volume<5).length;
   const cats=new Set(bottles.map(b=>b.category).filter(Boolean)).size;
+  const expiring=bottles.filter(b=>{const s=expiryStatus(b.expiry);return s&&(s.type==='expiring'||s.type==='expired');}).length;
   const totalVol=bottles.reduce((s,b)=>s+b.volume,0);
   document.getElementById('summary-stats').innerHTML=`
     <div class="stat-card"><div class="stat-label">Bottles</div><div class="stat-val">${total}</div></div>
     <div class="stat-card"><div class="stat-label">Low (&lt;5 ml)</div><div class="stat-val">${low}</div></div>
-    <div class="stat-card"><div class="stat-label">Categories</div><div class="stat-val">${cats}</div></div>
+    <div class="stat-card"><div class="stat-label">Expiring/Expired</div><div class="stat-val" style="color:${expiring>0?'var(--red)':'var(--text)'}">${expiring}</div></div>
     <div class="stat-card"><div class="stat-label">Total volume</div><div class="stat-val">${totalVol.toFixed(0)} ml</div></div>`;
+
+  // expiring list
+  const expBtls=bottles.filter(b=>{const s=expiryStatus(b.expiry);return s&&(s.type==='expiring'||s.type==='expired');}).sort((a,b)=>a.expiry.localeCompare(b.expiry));
+  const el=document.getElementById('expiring-bottles');
+  if(!expBtls.length){el.innerHTML='<div style="font-size:13px;color:var(--text3);padding:4px 0 12px">No bottles expiring within 30 days.</div>';}
+  else el.innerHTML=expBtls.map(b=>{
+    const es=expiryStatus(b.expiry);
+    const col=es.type==='expired'?'var(--red)':'var(--amber)';
+    return `<div class="bottle-card" onclick="openDetail(${bottles.indexOf(b)})">
+      <div class="card-top" style="margin-bottom:6px">
+        <div class="card-title"><div class="card-name">${escHtml(b.name)}</div><div class="card-bc">${escHtml(b.barcode)}</div></div>
+        <div class="status-pill" style="background:${es.type==='expired'?'var(--red-bg)':'var(--amber-bg)'};color:${col}">${es.type==='expired'?'Expired':'Soon'}</div>
+      </div>
+      <div style="font-size:12px;font-weight:500;color:${col}">📅 ${es.label}</div>
+    </div>`;
+  }).join('');
+
+  // low list
   const lowBtls=bottles.filter(b=>b.volume<5);
   const ll=document.getElementById('low-bottles');
-  if(!lowBtls.length){ll.innerHTML='<div class="empty-state" style="padding:24px 0"><p>No low-volume bottles right now.</p></div>';return;}
+  if(!lowBtls.length){ll.innerHTML='<div style="font-size:13px;color:var(--text3);padding:4px 0">No low-volume bottles.</div>';return;}
   ll.innerHTML=lowBtls.map(b=>`<div class="bottle-card" onclick="openDetail(${bottles.indexOf(b)})">
     <div class="card-top">
       <div class="card-title"><div class="card-name">${escHtml(b.name)}</div><div class="card-bc">${escHtml(b.barcode)}</div></div>
@@ -535,45 +648,141 @@ function renderSummary(){
   </div>`).join('');
 }
 
-// ── CAMERA ─────────────────────────────────────────────────────────────
-let codeReader=null,scanTarget='add';
+// ── CSV EXPORT ────────────────────────────────────────────────────────────
+const CSV_FIELDS=['barcode','name','category','lot','location','expiry','volume','notes','date'];
+function csvEscape(v){const s=String(v||'');return(s.includes(',')||s.includes('"')||s.includes('\n'))?'"'+s.replace(/"/g,'""')+'"':s;}
+function exportCSV(){
+  if(!bottles.length){showMsg(document.getElementById('csv-msg'),'No bottles to export.','error');return;}
+  const header=CSV_FIELDS.join(',');
+  const rows=bottles.map(b=>CSV_FIELDS.map(f=>csvEscape(f==='volume'?b[f].toFixed(1):b[f]||'')).join(','));
+  const csv=header+'\n'+rows.join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='bottletrack-'+new Date().toLocaleDateString('en-CA')+'.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  showMsg(document.getElementById('csv-msg'),'Exported '+bottles.length+' bottles.','success');
+}
+
+// ── CSV IMPORT ────────────────────────────────────────────────────────────
+function importCSV(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const lines=e.target.result.split(/\r?\n/).filter(l=>l.trim());
+    if(lines.length<2){showMsg(document.getElementById('csv-msg'),'CSV appears empty.','error');return;}
+    const header=lines[0].split(',').map(h=>h.trim().toLowerCase());
+    let added=0,updated=0,skipped=0;
+    for(let i=1;i<lines.length;i++){
+      const cols=parseCSVLine(lines[i]);
+      if(cols.length<2){skipped++;continue;}
+      const row={};
+      header.forEach((h,j)=>row[h]=cols[j]?cols[j].trim():'');
+      if(!row.barcode||!row.name){skipped++;continue;}
+      const vol=parseFloat(row.volume)||0;
+      const existing=bottles.findIndex(b=>b.barcode===row.barcode);
+      const entry={
+        barcode:row.barcode,name:row.name,
+        category:row.category||'Uncategorized',
+        lot:row.lot||'',location:row.location||'',
+        expiry:row.expiry||'',
+        volume:vol>0?Math.min(vol,30):30,
+        notes:row.notes||'',
+        date:row.date||new Date().toLocaleDateString('en-CA')
+      };
+      if(existing>=0){bottles[existing]=entry;updated++;}
+      else{bottles.push(entry);added++;}
+    }
+    save();renderCatalog();
+    showMsg(document.getElementById('csv-msg'),`Import done: ${added} added, ${updated} updated, ${skipped} skipped.`,'success');
+  };
+  reader.readAsText(file);
+  event.target.value='';
+}
+function parseCSVLine(line){
+  const result=[];let cur='';let inQ=false;
+  for(let i=0;i<line.length;i++){
+    const c=line[i];
+    if(c==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}
+    else if(c===','&&!inQ){result.push(cur);cur='';}
+    else cur+=c;
+  }
+  result.push(cur);return result;
+}
+
+// ── CAMERA ────────────────────────────────────────────────────────────────
+let scanTarget='add', cameraStream=null, scanLoop=null, zxingReader=null;
+
 async function openCamera(target){
   scanTarget=target;
   document.getElementById('scan-result-text').textContent='';
   const labels={add:'Adding bottle',verify:'Confirming bottle',lookup:'Identifying bottle'};
-  const hints={add:'Scan barcode to fill in the ID automatically',verify:'Scan to confirm this is the correct bottle',lookup:'Scan any bottle to see what reagent it contains'};
+  const hints={add:'Scan barcode to fill in the ID',verify:'Scan to confirm this is the correct bottle',lookup:'Scan any bottle to see what reagent it contains'};
   document.getElementById('camera-mode-label').textContent=labels[target]||'Scanning';
   document.getElementById('camera-hint').textContent=hints[target]||'Point at the barcode';
   document.getElementById('camera-overlay').classList.add('open');
   try{
-    if(typeof ZXing==='undefined'){alert('Barcode library not loaded. Check your internet connection.');closeCamera();return;}
-    codeReader=new ZXing.BrowserMultiFormatReader();
-    await codeReader.decodeFromConstraints(
-      {video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}},
-      document.getElementById('camera-video'),
-      (result,err)=>{
-        if(result){
-          const code=result.getText();
-          document.getElementById('scan-result-text').textContent='✓ '+code;
-          navigator.vibrate&&navigator.vibrate(80);
-          if(scanTarget==='add') document.getElementById('f-barcode').value=code;
-          else if(scanTarget==='verify') handleVerifyScan(code);
-          else if(scanTarget==='lookup') handleLookupScan(code);
-          setTimeout(()=>closeCamera(),900);
-        }
-      }
-    );
+    cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});
+    const vid=document.getElementById('camera-video');
+    vid.srcObject=cameraStream;
+    await vid.play();
+    if('BarcodeDetector' in window){
+      // Native BarcodeDetector — much faster, hardware-accelerated on iPhone & Android
+      const detector=new BarcodeDetector({formats:['code_128','code_39','code_93','ean_13','ean_8','upc_a','upc_e','qr_code','data_matrix','itf','codabar','aztec','pdf417']});
+      let scanning=true;
+      const tick=async()=>{
+        if(!scanning)return;
+        try{
+          const results=await detector.detect(vid);
+          if(results.length>0){
+            scanning=false;
+            onCodeFound(results[0].rawValue);
+            return;
+          }
+        }catch(e){}
+        scanLoop=requestAnimationFrame(tick);
+      };
+      scanLoop=requestAnimationFrame(tick);
+    } else {
+      // ZXing fallback for browsers without native BarcodeDetector
+      const waitForZXing=()=>new Promise(res=>{
+        if(typeof ZXing!=='undefined'){res();return;}
+        const iv=setInterval(()=>{if(typeof ZXing!=='undefined'){clearInterval(iv);res();}},100);
+        setTimeout(()=>{clearInterval(iv);res();},5000);
+      });
+      await waitForZXing();
+      if(typeof ZXing==='undefined'){alert('Barcode library not loaded. Check your internet connection.');closeCamera();return;}
+      zxingReader=new ZXing.BrowserMultiFormatReader();
+      zxingReader.decodeFromStream(cameraStream,document.getElementById('camera-video'),(result,err)=>{
+        if(result) onCodeFound(result.getText());
+      });
+    }
   }catch(err){
     let msg='Could not access camera.';
-    if(err.name==='NotAllowedError')msg='Camera permission denied. Please allow camera access in your browser settings.';
+    if(err.name==='NotAllowedError')msg='Camera permission denied. Allow camera access in browser settings.';
     else if(err.name==='NotFoundError')msg='No camera found on this device.';
     alert(msg);closeCamera();
   }
 }
+
+function onCodeFound(code){
+  document.getElementById('scan-result-text').textContent='✓ '+code;
+  navigator.vibrate&&navigator.vibrate(80);
+  if(scanTarget==='add')document.getElementById('f-barcode').value=code;
+  else if(scanTarget==='verify')handleVerifyScan(code);
+  else if(scanTarget==='lookup')handleLookupScan(code);
+  setTimeout(()=>closeCamera(),700);
+}
+
 function closeCamera(){
-  if(codeReader){try{codeReader.reset();}catch(e){}codeReader=null;}
+  if(scanLoop){cancelAnimationFrame(scanLoop);scanLoop=null;}
+  if(zxingReader){try{zxingReader.reset();}catch(e){}zxingReader=null;}
+  if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
   const vid=document.getElementById('camera-video');
-  if(vid.srcObject){vid.srcObject.getTracks().forEach(t=>t.stop());vid.srcObject=null;}
+  vid.srcObject=null;
   document.getElementById('camera-overlay').classList.remove('open');
 }
 
